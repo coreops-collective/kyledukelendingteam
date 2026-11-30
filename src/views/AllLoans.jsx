@@ -501,7 +501,7 @@ function ReviewField({ clientName }) {
 //   - Legacy PAST_CLIENTS seed records: write to client_profiles
 //     override columns keyed by the original name, so display
 //     corrections stick without needing to rewrite the seed file.
-const LO_OPTIONS = ['', 'Kyle', 'Missy'];
+const LO_OPTIONS = ['', 'Kyle', 'Ryan', 'Missy'];
 
 function IdentityEditor({ client, onChange }) {
   const c = client;
@@ -915,7 +915,7 @@ function PastClientDrawer({ client, refiRate, onClose }) {
       <div style={{ fontSize: 13, color: '#222' }}>{value || '—'}</div>
     </div>
   );
-  const LOS = ['Kyle', 'Missy'];
+  const LOS = ['Kyle', 'Ryan', 'Missy'];
   const agentOptions = useMemo(
     () => [...PARTNERS].map((p) => p.name).sort((a, b) => a.localeCompare(b)),
     []
