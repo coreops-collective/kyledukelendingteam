@@ -89,6 +89,20 @@ only, `IF NOT EXISTS`, ends with the pgrst reload.
 `.mcp.json` is read when a session STARTS. Editing it mid-session does
 nothing until the next session.
 
+Two settings in `.mcp.json` exist only to make the server load in a cloud
+session. Don't remove them:
+
+- `NODE_USE_ENV_PROXY=1`. The server uses Node's built-in `fetch`, which
+  ignores `HTTPS_PROXY` unless this is set (Node >= 22.21). Without it every
+  call dies with `fetch failed` before the token is even used. Outside a
+  proxied environment it does nothing.
+- `--features=...` without `docs`. The docs-search tool downloads its schema
+  from `supabase.com` while the tool list is built, and the cloud
+  environment's network doesn't allow that host. One failed fetch fails the
+  whole tool list, so the session ends up with no Supabase tools at all.
+  Leaving `docs` out costs only that one tool; everything else (SQL,
+  migrations, logs, advisors, edge functions, branches, storage) still loads.
+
 ## Testing / verification
 
 - The dev container has no `node_modules`; running the app locally is not part of the standard flow. Verify by opening the deploy preview or asking the user to confirm.

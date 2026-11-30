@@ -5,10 +5,12 @@
       "args": [
         "-y",
         "@supabase/mcp-server-supabase@0.21.0",
-        "--project-ref=igzubdmujmcyhzdzlmam"
+        "--project-ref=igzubdmujmcyhzdzlmam",
+        "--features=database,debugging,development,functions,branching,storage"
       ],
       "env": {
-        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN:-sbp_placeholder_the_proxy_substitutes_the_real_token}"
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN:-sbp_placeholder_the_proxy_substitutes_the_real_token}",
+        "NODE_USE_ENV_PROXY": "1"
       }
     }
   }
