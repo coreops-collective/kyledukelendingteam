@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { loOptionsFor } from '../lib/loOptions.js';
 import { HUB_URL } from '../lib/appUrl.js';
 import { STATUS_TO_STAGE, STAGE_TO_STATUS } from '../data/stages.js';
 import { OCCUPANCY_OPTIONS } from '../data/occupancy.js';
@@ -16,7 +17,6 @@ const STATUSES = ['New Lead','Applied','HOT PA','Nurture PA','REFI Watch','New C
 const TYPES = ['CONV','FHA','VA','Jumbo'];
 const SALE_TYPES = ['PURCHASE','REFINANCE'];
 const LEAD_SOURCES = ['Realtor Referral','Self-Generated','Past Client','Veteran Network','Zillow','Other'];
-const LO_LIST = ['Kyle','Missy'];
 
 const fmt$ = (n) => (n ? '$' + Math.round(n).toLocaleString() : '—');
 
@@ -258,7 +258,7 @@ export default function LoanDrawer({ loan, onSaved, onClose }) {
               <S value={loan.status || STAGE_TO_STATUS[loan.stage] || ''} options={STATUSES} empty="—" onChange={(v) => set('status', v)} />
             </Field>
             <Field label="LO">
-              <S value={loan.lo || ''} options={LO_LIST} empty="—" onChange={(v) => set('lo', v)} />
+              <S value={loan.lo || ''} options={loOptionsFor(loan.lo)} empty="—" onChange={(v) => set('lo', v)} />
             </Field>
             <Field label="Close Date">
               <I type="date" defaultValue={loan.closeDate || ''} onBlur={(e) => set('closeDate', e.target.value)} />

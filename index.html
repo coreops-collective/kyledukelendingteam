@@ -12,6 +12,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Supabase invite and password-reset emails send people to the Site
+      // URL (the hub's root) with the one-shot tokens in the hash, e.g.
+      // /#access_token=…&type=invite. The page that consumes them is
+      // /set-password. Forward there, hash intact, BEFORE the app bundle
+      // loads, so supabase-js reads the tokens on the right page instead
+      // of the login screen. Anything else in the hash is left alone.
+      (function () {
+        var h = window.location.hash || '';
+        if (window.location.pathname !== '/set-password'
+            && /[#&]access_token=/.test(h)
+            && /[#&]type=(invite|recovery)(&|$)/.test(h)) {
+          window.location.replace('/set-password' + h);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

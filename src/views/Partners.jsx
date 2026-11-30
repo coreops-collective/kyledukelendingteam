@@ -122,12 +122,12 @@ function allKnownTiers() {
 }
 
 const TIER_OPTIONS = ['All', 'VIP', 'Standard'];
-const LO_OPTIONS = ['All', 'Kyle', 'Missy'];
+const LO_OPTIONS = ['All', 'Kyle', 'Ryan', 'Missy'];
 
 // Derive each partner's primary LO from the LOANS pipeline: whichever LO
 // has the most loans (active or funded, excluding adversed/archived) with
 // that agent's name. A manual `primary_lo` field on the partner overrides
-// this. Returns a map of partner name -> 'Kyle' | 'Missy' | ''.
+// this. Returns a map of partner name -> LO first name (e.g. 'Kyle') | ''.
 function derivePrimaryLoByName() {
   const counts = {};
   LOANS.forEach((l) => {
