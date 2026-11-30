@@ -16,7 +16,9 @@
 --   * two nullable columns, IF NOT EXISTS;
 --   * login() keeps its exact signature and return shape and only gains
 --     `deactivated_at is null` — every currently active user (deactivated_at
---     is null for all of them) logs in exactly as before;
+--     is null for all of them) logs in exactly as before. NOTE: the app no
+--     longer calls login() (sign-in is Supabase Auth), so this guard alone
+--     does not lock anyone out; 062 does that for Abel;
 --   * list_users() gains two trailing output columns. Its return type
 --     changes, so it is dropped and recreated inside one transaction and its
 --     grants restored; older clients ignore the extra fields;
