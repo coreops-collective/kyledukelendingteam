@@ -60,6 +60,35 @@ If a review or diff finds a tour that no longer matches the page, it's a **regre
 - Section headers use `linear-gradient(135deg,var(--brand-black) 0%,#1f1f1f 100%)` with a `border-left: 4px solid var(--brand-red)`. Don't invent custom header colors — use `.section-card` + `.section-header`.
 - Brand colors: `--brand-red: #C8102E`, `--brand-black: #0A0A0A`. Don't hardcode competing blues, greens, or oranges unless they carry semantic meaning (e.g. status colors, alerts).
 
+## Database access from a Claude session
+
+This repo ships a `.mcp.json` that declares a Supabase MCP server named
+`supabase-kdt`, pinned with `--project-ref` to this hub's project
+(`igzubdmujmcyhzdzlmam`). Two things follow from that pin, both deliberate:
+
+- A session on this repo can reach THIS project without depending on which
+  Supabase organization the account-level Supabase connector happens to be
+  pointed at. The hub's project lives in a different org from the CoreOps
+  projects, so the account connector cannot see it — that is what the
+  `.mcp.json` is for.
+- The server cannot reach any OTHER project. `--project-ref` is a hard
+  boundary, so a session working on this repo cannot wander into another
+  client's database.
+
+The access token is NOT in the repo and must never be committed. It is a
+Supabase personal access token stored as a network secret on the cloud
+environment, and the proxy injects it into requests to `api.supabase.com`.
+The `SUPABASE_ACCESS_TOKEN` value in `.mcp.json` is a visible placeholder:
+the server needs *something* shaped like a token to start, and the real one
+is substituted in flight. Do not replace it with a real token.
+
+The server is read-write on purpose, because migrations have to be
+applied. Everything in the Migrations section above still binds — additive
+only, `IF NOT EXISTS`, ends with the pgrst reload.
+
+`.mcp.json` is read when a session STARTS. Editing it mid-session does
+nothing until the next session.
+
 ## Testing / verification
 
 - The dev container has no `node_modules`; running the app locally is not part of the standard flow. Verify by opening the deploy preview or asking the user to confirm.
