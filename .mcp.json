@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "supabase-kdt": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@0.21.0",
+        "--project-ref=igzubdmujmcyhzdzlmam"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN:-sbp_placeholder_the_proxy_substitutes_the_real_token}"
+      }
+    }
+  }
+}
