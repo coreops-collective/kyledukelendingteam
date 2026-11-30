@@ -28,7 +28,7 @@ This rule is written and coded in on purpose. Do not ship a UI change without al
 **Pages that currently have a tour** (as of this writing — update the list if you add or remove one):
 - `/snapshot`, `/pipeline`, `/loanmgmt`, `/loans`, `/ratelocks`
 - `/workflows`, `/clientforlife`, `/cfl`, `/tasks`, `/newloan`
-- `/partners`, `/leadsources`, `/team`, `/roles`, `/performance`
+- `/partners`, `/leadsources`, `/roles`, `/performance`
 - `/setup`, `/income`, `/netincome`
 
 **Checklist before opening a PR that touches a view file:**

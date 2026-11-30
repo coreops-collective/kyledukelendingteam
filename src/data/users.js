@@ -221,6 +221,10 @@ export async function loadUsersFromSupabase() {
       spouse_birthday: u.spouse_birthday || '',
       marriage_anniversary: u.marriage_anniversary || '',
       work_anniversary: u.work_anniversary || '',
+      // Added in migration 061. Both are undefined until it runs, which
+      // reads as "no title" and "active" — the pre-061 behavior.
+      title: u.title || '',
+      deactivated_at: u.deactivated_at || null,
     })));
     window.dispatchEvent(new Event('kdt-users-loaded'));
     return true;

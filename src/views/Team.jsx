@@ -96,14 +96,19 @@ export default function Team() {
 
   // Recomputed every render so date edits (which mutate USERS in place
   // and bump) show up immediately.
-  const team = USERS.map((u) => {
+  // Deactivated members (migration 061) stay in the users table, so their
+  // history and Setup row survive, but they're off the Team page — cards
+  // and Important Dates alike.
+  const team = USERS.filter((u) => !u.deactivated_at).map((u) => {
     const stats = teamStatsFor(u.name);
     return {
       id: u.id,
       initials: u.initials,
       name: u.name,
       email: u.email,
-      role: ROLE_LABELS[u.role] || 'Team Member',
+      // A title (e.g. "Jr. LO") is a display label layered over the access
+      // role; it never changes what the member can see.
+      role: u.title || ROLE_LABELS[u.role] || 'Team Member',
       nmls: u.nmls || '',
       birthday: u.birthday || '',
       spouse_name: u.spouse_name || '',

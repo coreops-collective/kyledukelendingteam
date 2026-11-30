@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { loOptionsFor } from '../lib/loOptions.js';
 import { HUB_URL } from '../lib/appUrl.js';
 import { LOANS } from '../data/loans.js';
 import { LOS_STAGES, STATUS_TO_STAGE, STAGE_TO_STATUS, isArchived } from '../data/stages.js';
@@ -103,7 +104,10 @@ function statusSlug(s) {
 // stamped on a loan that keeps whatever stage it was already in. Kim asked
 // for it 2026-10-05; see the On Hold styling in styles.css.
 const STATUSES = ['All','New Contract','Disclosed','Processing','Underwriting','CTC Requested','CTC','BTP','Approved','Funded','On Hold','Adversed','Archived'];
-const LOS_LIST = ['All','Kyle','Missy'];
+// LOS_LIST drives the LO *filter*, which still offers Missy so her past
+// files stay findable. The spreadsheet's LO cell uses loOptionsFor()
+// (src/lib/loOptions.js), which no longer offers Missy for new assignments.
+const LOS_LIST = ['All','Kyle','Ryan','Missy'];
 const TYPES = ['All','CONV','FHA','VA','Jumbo'];
 const SALE_TYPES = ['All','PURCHASE','REFINANCE'];
 const LEAD_SOURCES = ['Realtor Referral','Self-Generated','Past Client','Veteran Network','Zillow','Other'];
@@ -786,7 +790,7 @@ function ResizableHeader({ colKey, label, width, onAdjustWidth }) {
 // Default starting width for every column in the Loan Management table.
 // User-edited widths layer on top of these via localStorage.
 const COL_DEFAULTS = {
-  borrower: 180, closeDate: 130, fundingDate: 130, status: 150, notes: 500, lo: 100, loa: 110,
+  borrower: 180, closeDate: 130, fundingDate: 130, status: 150, notes: 500, lo: 100,
   saleType: 140, apprOrdered: 80, apprDeadline: 140, apprReceived: 80, titleReceived: 80,
   lockExp: 140, icdDeadline: 140, icdSent: 80, icdSigned: 80, property: 280,
   price: 140, amount: 140, type: 100, occupancy: 140, rate: 100, agent: 200, leadSource: 160,
@@ -872,7 +876,7 @@ function TableView({ loans, onEdit, onEditStatus, onOpenNotes, onOpenLoan, sort,
   // reliable cross-browser anchor for table-layout: fixed) in addition
   // to the th width. Direct DOM updates during drag target both.
   const COL_ORDER = [
-    'borrower', 'closeDate', 'fundingDate', 'status', 'notes', 'lo', 'loa', 'saleType',
+    'borrower', 'closeDate', 'fundingDate', 'status', 'notes', 'lo', 'saleType',
     'apprOrdered', 'apprDeadline', 'apprReceived', 'titleReceived',
     'lockExp', 'icdDeadline', 'icdSent', 'icdSigned',
     'property', 'price', 'amount', 'type', 'occupancy', 'rate', 'agent', 'leadSource',
@@ -910,7 +914,6 @@ function TableView({ loans, onEdit, onEditStatus, onOpenNotes, onOpenLoan, sort,
               {SH('status', 'Status')}
               {RH('notes', 'Notes')}
               {SH('lo', 'LO')}
-              {SH('loa', 'LOA')}
               {SH('saleType', 'Sale Type')}
               {RH('apprOrdered', 'Appr Ord')}
               {SH('apprDeadline', 'Appr Deadline')}
@@ -965,8 +968,7 @@ function TableView({ loans, onEdit, onEditStatus, onOpenNotes, onOpenLoan, sort,
                       {l.notes || 'Click to add notes'}
                     </div>
                   </td>
-                  <td><EditSelect value={l.lo || ''} options={LOS_LIST.filter(x => x !== 'All')} onChange={(v) => onEdit(l.id, 'lo', v)} /></td>
-                  <td><EditSelect value={l.loa || ''} options={['Kim', 'Abel']} empty="—" onChange={(v) => onEdit(l.id, 'loa', v)} /></td>
+                  <td data-tour="lo-cell"><EditSelect value={l.lo || ''} options={loOptionsFor(l.lo)} empty="—" onChange={(v) => onEdit(l.id, 'lo', v)} /></td>
                   <td><EditSelect value={l.saleType || ''} options={SALE_TYPES.filter(x => x !== 'All')} empty="—" onChange={(v) => onEdit(l.id, 'saleType', v)} /></td>
                   <td className="cb"><EditCheck value={l.apprOrdered} onChange={(v) => onEdit(l.id, 'apprOrdered', v)} /></td>
                   <td className={`date ${dateClass(l.apprDeadline, l.apprReceived)}`}><EditInput type="date" value={l.apprDeadline} onChange={(v) => onEdit(l.id, 'apprDeadline', v)} /></td>
@@ -1157,6 +1159,11 @@ export default function LoanManagement() {
       target: '[data-tour="status-cell"]',
       title: 'Status — including On Hold',
       body: 'Set a loan\'s status right in the row. Alongside the normal flow (New Contract → Approved) there is now On Hold, for a file that is parked — waiting on the borrower, a repair, a payoff, anything.\n\nOn Hold rows go bright orange and bold so you cannot scroll past them. The loan keeps the pipeline stage it already had and still counts as an active file: it is paused, not closed. Use Adversed or Archived when a file is actually dead.\n\nFilter the Status dropdown to On Hold to see everything that is parked. Open the Color Key above the table for the full palette.',
+    },
+    {
+      target: '[data-tour="lo-cell"]',
+      title: 'LO column',
+      body: 'Assign or reassign the loan officer right in the row. The choices are Kyle and Ryan.\n\nA file that is already assigned to someone no longer on that list (Missy\'s past loans, for example) keeps showing their name, so nothing gets quietly reassigned. Pick a new LO only when the file is actually changing hands.\n\nThe LO filter above the table still includes Missy, so her past files are one click away.',
     },
     {
       target: '[data-tour="deadlines-panel"]',
