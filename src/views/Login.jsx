@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { POWERED_BY } from '../data/brand.js';
-import { setCurrentUser, loadProfileByEmail } from '../lib/auth.js';
+import { setCurrentUser, loadProfileByEmail, resolveLoginEmail } from '../lib/auth.js';
 import { supabase } from '../lib/supabase.js';
 import { audit, ACTIONS } from '../lib/audit.js';
 
@@ -45,10 +45,14 @@ export default function Login({ onSuccess }) {
       // subsequent PostgREST / Storage / Realtime request runs under the
       // returned JWT — not the anon key. Row-level security policies see
       // auth.uid() = the signed-in user.
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: pass,
-      });
+      // The box takes an email OR a username (migration 063). A username
+      // resolves to that member's email; an unknown one becomes a sign-in
+      // attempt that fails with the same generic message as a bad
+      // password, so the screen never reveals which usernames exist.
+      const loginEmail = await resolveLoginEmail(email);
+      const { data: authData, error: authError } = loginEmail
+        ? await supabase.auth.signInWithPassword({ email: loginEmail, password: pass })
+        : { data: null, error: { message: 'Invalid login credentials' } };
 
       if (authError || !authData?.user) {
         // Record failed attempt against the submitted email (audit
@@ -70,7 +74,7 @@ export default function Login({ onSuccess }) {
       // row exists (matched by email), merge; otherwise fall back to
       // a minimal profile with role=null so the hub still renders but
       // role-gated views (Income / Setup / Net Income) stay locked.
-      const profile = await loadProfileByEmail(authData.user.email || email.trim());
+      const profile = await loadProfileByEmail(authData.user.email || loginEmail);
       const mergedUser = profile
         ? { ...profile, email: profile.email || authData.user.email }
         : { id: authData.user.id, name: authData.user.email, email: authData.user.email, role: null };
@@ -97,10 +101,18 @@ export default function Login({ onSuccess }) {
   async function submitForgot(ev) {
     ev.preventDefault();
     setForgotMsg('');
-    const target = (email || '').trim();
-    if (!target) { setForgotMsg('Enter your email first, then click Forgot password.'); return; }
+    if (!(email || '').trim()) { setForgotMsg('Enter your email or username first, then click Forgot password.'); return; }
     setForgotSending(true);
     try {
+      // Usernames resolve to the member's real email; the reset always
+      // goes to the mailbox, never to the username.
+      const target = await resolveLoginEmail(email);
+      if (!target) {
+        // Same answer as a real send, so this can't be used to probe
+        // which usernames exist.
+        setForgotMsg('Check your email for a reset link. It expires shortly, so complete the reset soon.');
+        return;
+      }
       // Supabase Auth sends the reset email itself using the SMTP config
       // set on the project (Auth → Email templates → Password Recovery).
       // The redirectTo URL lands them on /set-password with a session in
@@ -133,9 +145,12 @@ export default function Login({ onSuccess }) {
         <div className="login-sub">{POWERED_BY}</div>
         <form onSubmit={onSubmit}>
           <div className="login-field">
-            <label>Email</label>
+            <label>Email or username</label>
             <input
-              type="email"
+              type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -192,7 +207,7 @@ export default function Login({ onSuccess }) {
           <div style={{ marginTop: 16, padding: 14, background: '#fafafa', border: '1px solid #e5e5e5', borderRadius: 8, fontSize: 12 }}>
             <div style={{ fontWeight: 700, marginBottom: 6 }}>Reset password</div>
             <div style={{ color: '#555', marginBottom: 10 }}>
-              We'll email a password-reset link to <strong>{email || '(enter your email above)'}</strong>. Click the link and follow the instructions to set a new password.
+              We'll email a password-reset link to the address on file for <strong>{email || '(enter your email or username above)'}</strong>. Click the link and follow the instructions to set a new password.
             </div>
             <button
               type="button"

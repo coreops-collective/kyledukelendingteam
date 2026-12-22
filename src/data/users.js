@@ -225,6 +225,8 @@ export async function loadUsersFromSupabase() {
       // reads as "no title" and "active" — the pre-061 behavior.
       title: u.title || '',
       deactivated_at: u.deactivated_at || null,
+      // Added in migration 063: optional sign-in alias (e.g. "kyleduke").
+      username: u.username || '',
     })));
     window.dispatchEvent(new Event('kdt-users-loaded'));
     return true;
