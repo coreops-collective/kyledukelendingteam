@@ -106,6 +106,30 @@ export async function signOutSupabase() {
 // the numeric-ish id the rest of the app uses for `me`. Called after a
 // successful Supabase Auth sign-in so the existing isBranchManager /
 // isAdmin / audit code keeps working unchanged.
+// Turn whatever was typed in the login box into the email Supabase Auth
+// needs. Anything containing "@" is already an email and passes straight
+// through. Anything else is treated as a username (migration 063) and
+// mapped to that member's email: first from the USERS list the app loads
+// before the login screen renders, then — if that load failed — from the
+// list_users RPC directly. Returns null when no member has that username;
+// the caller shows the same generic error as a wrong password, so the
+// screen never confirms whether a username exists.
+export async function resolveLoginEmail(identifier) {
+  const raw = (identifier || '').trim();
+  if (!raw) return null;
+  if (raw.includes('@')) return raw;
+  const want = raw.toLowerCase();
+  const match = (list) => (list || []).find((u) => (u.username || '').toLowerCase() === want);
+  let hit = match(USERS);
+  if (!hit) {
+    try {
+      const { data } = await supabase.rpc('list_users');
+      hit = match(data);
+    } catch { /* fall through to null */ }
+  }
+  return hit?.email || null;
+}
+
 export async function loadProfileByEmail(email) {
   const target = (email || '').trim().toLowerCase();
   if (!target) return null;
